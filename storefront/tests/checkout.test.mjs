@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { checkoutEnabled, validateCart, cartInput, validatePrepared, fulfillment,
-  paymentUrl, validateCheckout, problemMessage, PIN_UPDATE_LINK, normalizePromoCode } from '../checkout-model.mjs';
+  paymentUrl, validateCheckout, problemMessage, problemReference, PIN_UPDATE_LINK, normalizePromoCode } from '../checkout-model.mjs';
 import { CheckoutFlow } from '../checkout-flow.mjs';
 import { StorefrontApi } from '../api.mjs';
 import { attachCheckout } from '../checkout-view.mjs';
@@ -107,8 +107,24 @@ test('prepared acceptance binds owned version, exact lines/date and unexpired im
   assert.equal(value.quote.totalAmount, 90);
   assert.ok(Object.isFrozen(value.quote.lines[0]));
   for (const value of [{ ...prepared, cartVersion: 2 }, { ...prepared, quoteToken: '' },
-    { ...prepared, expiresAt: '2026-10-26T07:59:00Z' }, { ...prepared, quote: { ...quote, valid: false } },
+    { ...prepared, expiresAt: 'soon' }, { ...prepared, quote: { ...quote, valid: false } },
     { ...prepared, quote: { ...quote, date: '2026-11-02' } }]) assert.throws(() => validatePrepared(value, cart, now));
+});
+test('prepared quote survives a customer device clock that runs fast or slow', () => {
+  // Server says 10 minutes from ITS clock; the phone may be minutes off either way.
+  for (const skew of [-15 * 60000, -2 * 60000, 0, 45000, 20 * 60000]) {
+    const serverExpiry = new Date(now + skew + 600000).toISOString();
+    const value = validatePrepared({ ...prepared, expiresAt: serverExpiry }, cart, now);
+    assert.equal(Date.parse(value.expiresAt), now + 570000);
+  }
+});
+test('generic checkout errors carry a short support reference', () => {
+  assert.equal(problemReference({ status: 409, code: 'CART_CONFLICT' }), '');
+  assert.equal(problemReference({ status: 409, code: 'INVALID_DATE' }), ' (ref: INVALID_DATE)');
+  assert.equal(problemReference({ status: 502 }), ' (ref: HTTP 502)');
+  assert.equal(problemReference(new Error('Invalid prepared quote')), ' (ref: Invalid prepared quote)');
+  assert.equal(problemReference(new TypeError('<b>x</b>')), ' (ref: bxb)');
+  assert.equal(problemReference(null), ' (ref: unknown)');
 });
 test('promo result is optional, exact and bounded; codes are normalised before sending', () => {
   assert.equal(validatePrepared(prepared, cart, now).promo, null);

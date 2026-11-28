@@ -31,6 +31,12 @@ export const PROBLEMS = Object.freeze({
 });
 export const problemMessage = code => Object.hasOwn(PROBLEMS, code) ? PROBLEMS[code] :
   'Service unavailable or basket needs attention. Refresh safely or contact the bakery.';
+// Short code a customer can read out or screenshot so support can tell failures apart.
+export const problemReference = error => {
+  if (Object.hasOwn(PROBLEMS, error?.code)) return '';
+  const raw = error?.code || (error?.status ? `HTTP ${error.status}` : error?.message) || 'unknown';
+  return ` (ref: ${String(raw).replace(/[^A-Za-z0-9 _-]/g, '').slice(0, 40) || 'unknown'})`;
+};
 const safeProblems = problems => {
   if (!Array.isArray(problems) || problems.length > 40) throw new Error('Invalid problems');
   return problems.map(p => ({ code: Object.hasOwn(PROBLEMS, p?.code) ? p.code : 'UNAVAILABLE', message: problemMessage(p?.code) }));
@@ -64,15 +70,18 @@ function cleanQuote(value, lines, date) {
   const checked = validateQuote(value, lines, date);
   return { ...structuredClone(checked), problems: safeProblems(checked.problems) };
 }
+// The server holds a prepared quote for 10 minutes and enforces it (QUOTE_EXPIRED).
+// Customer phones can run minutes fast or slow, so the local deadline counts from
+// receipt on THIS device instead of comparing the server timestamp to the device clock.
+const PREPARED_LOCAL_TTL = 9 * 60000 + 30000;
 export function validatePrepared(value, cart, now = Date.now()) {
   if (!cart || value?.cartVersion !== cart.version || cart.version < 1 ||
       typeof value.quoteToken !== 'string' || !/^[A-Za-z0-9_-]{32,128}$/.test(value.quoteToken) ||
-      typeof value.expiresAt !== 'string' || !Number.isFinite(Date.parse(value.expiresAt)) || Date.parse(value.expiresAt) <= now ||
-      Date.parse(value.expiresAt) > now + 10 * 60000 + 30000) throw new Error('Invalid prepared quote');
+      typeof value.expiresAt !== 'string' || !Number.isFinite(Date.parse(value.expiresAt))) throw new Error('Invalid prepared quote');
   const quote = cleanQuote(value.quote, cart.lines, cart.date);
   if (!quote.valid || !cart.date || !cart.lines.length || quote.problems.length) throw new Error('Invalid quote');
-  return immutable({ cartVersion: cart.version, quote, quoteToken: value.quoteToken, expiresAt: value.expiresAt,
-    promo: validatePromo(value.promo) });
+  return immutable({ cartVersion: cart.version, quote, quoteToken: value.quoteToken,
+    expiresAt: new Date(now + PREPARED_LOCAL_TTL).toISOString(), promo: validatePromo(value.promo) });
 }
 export const PROMO_CODE = /^[A-Z0-9][A-Z0-9-]{2,19}$(?![\s\S])/;
 // Codes are typed by hand; spaces and lower case are forgiven, anything else is not a code.

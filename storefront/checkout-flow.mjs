@@ -1,6 +1,6 @@
 import { LatestRequest } from './model.mjs';
 import { cartInput, validateCart, validatePrepared, fulfillment, validateCheckout, immutable, problemMessage,
-  normalizePromoCode, promoMessage } from './checkout-model.mjs';
+  problemReference, normalizePromoCode, promoMessage } from './checkout-model.mjs';
 import { validateOrderDetail, validateProfile } from './account-model.mjs';
 
 const initial = () => ({ cart: null, prepared: null, review: null, attempt: null, result: null,
@@ -122,7 +122,8 @@ export class CheckoutFlow {
         recoverRejected = true;
       }
       this.state.message = this.state.ambiguous ?
-        'Order status uncertain. Use Recover this order or contact the bakery. Do not order or pay again.' : problemMessage(error.code);
+        'Order status uncertain. Use Recover this order or contact the bakery. Do not order or pay again.' :
+        problemMessage(error.code) + problemReference(error);
       if (acceptance && sent && !this.state.ambiguous && !['CHECKOUT_IN_PROGRESS', 'IDEMPOTENCY_CONFLICT'].includes(error.code)) this.state.attempt = null;
     } finally {
       if (current()) { this.state.busy = false; this.state.background = false; this.emit(); }
