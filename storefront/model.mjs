@@ -14,7 +14,8 @@ export const PRODUCT_NAMES = Object.freeze([
   'Chocolate Chunk & Sea Salt Cookies', 'Almond Biscotti',
   'Walnut Dark Chocolate Brownies (Pack of 4)',
   'Walnut Dark Chocolate Brownies (Pack of 2)', 'Garlic & Herb Butter',
-  'Christmas Plum Cake (Rum-Soaked)', 'Christmas Plum Cake (Alcohol-Free)',
+  'Christmas Plum Cake (Rum-Soaked)', 'Christmas Plum Cake (Rum-Soaked, Large)',
+  'Christmas Plum Cake (Alcohol-Free)', 'Christmas Plum Cake (Alcohol-Free, Large)',
   'Orange & Cranberry Tea Cake', 'Dark Chocolate Babka Loaf',
   'Cranberry & White Chocolate Cookies', 'Cranberry & Almond Biscotti'
 ]);
