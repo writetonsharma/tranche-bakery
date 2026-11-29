@@ -2510,6 +2510,23 @@ summary:focus-visible,
   min-width: 96px;
 }
 
+/* Sized products: one label column + one price column, always on its own line under the pill. */
+.product-price-variants {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: max-content auto;
+  align-items: baseline;
+  gap: 8px 14px;
+}
+
+.product-price-variants .product-price-variant {
+  display: contents;
+}
+
+.product-price-variants .price-size {
+  min-width: 0;
+}
+
 .product-price-variant {
   display: flex;
   align-items: baseline;

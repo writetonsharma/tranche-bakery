@@ -22,6 +22,8 @@ body.nav-open .sf-launcher, body.modal-open .sf-launcher { visibility: hidden; }
 .sf-quantity span { min-width: 24px; text-align: center; font-variant-numeric: tabular-nums; }
 .sf-card-action { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; border-top: 1px solid #cbd2ba; padding-top: 18px; margin-top: 22px; }
 .sf-card-label { color: #434c2b; font: 500 13px Inter, sans-serif; }
+/* Fixed label column so the steppers of a multi-size card line up. */
+.sf-card-action:has(+ .sf-card-action) .sf-card-label, .sf-card-action + .sf-card-action .sf-card-label { flex: 0 0 14em; }
 /* Name and price share row one whatever the name's length; quantity always owns row two. */
 .sf-line { padding: 20px 0; border-bottom: 1px solid #dce0cf; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 16px; row-gap: 12px; }
 .sf-line h3 { margin: 0; font-size: 15px; line-height: 1.5; font-weight: 500; overflow-wrap: anywhere; }
