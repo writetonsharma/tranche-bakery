@@ -351,7 +351,7 @@ was clean. Only this website repository is in scope.
 The 20 current `.product .text > h3` headings exactly match current backend menu
 names after HTML entity decoding. An explicit identity-name allowlist will pin
 these mappings, not IDs or prices. Runtime catalogue IDs are authoritative. The
-additional backend millet loaf has no public card and must not be surfaced.
+millet loaf was app-only at the time; it gained a public card on 2026-12-01.
 Duplicate IDs/names/headings and missing/unknown/retired mappings fail closed.
 
 Contracts: GET `/api/catalog` returns `items`, `offers`, `deliveryDates`. GET

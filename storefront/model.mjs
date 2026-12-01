@@ -4,7 +4,7 @@ export const MAX_QUANTITY = 99;
 
 // Exact current public h3 -> catalogue name contract. No fuzzy matches or aliases.
 export const PRODUCT_NAMES = Object.freeze([
-  'Classic Table White', '100% Whole Wheat Loaf', 'Multi-Seed Loaf',
+  'Classic Table White', '100% Whole Wheat Loaf', 'Millet & Whole Wheat Loaf (Ragi)', 'Multi-Seed Loaf',
   'Milk & Butter Loaf', 'Olive Loaf', 'Caramelized Onion Loaf', 'Honey & Oat Loaf',
   '100% Whole Wheat Rolls', 'Multi-Seed Rolls', 'Sesame Burger Buns',
   'Bavarian Pretzel Buns', 'Classic New York-Style Bagel',
