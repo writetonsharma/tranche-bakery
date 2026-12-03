@@ -2816,18 +2816,28 @@ html:not([data-season="christmas"]) [data-season-only="christmas"] {
 .preorder-link {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
-  padding: 10px 18px;
+  padding: 9px 18px;
+  border: 1.5px solid var(--festive-red);
   border-radius: 999px;
-  background: var(--festive-red);
-  color: #fff;
+  background: transparent;
+  color: var(--festive-red);
   font-size: 14px;
   font-weight: 500;
   text-decoration: none;
+  transition: background 0.2s ease;
 }
 
 .preorder-link:hover {
-  background: #6e1f1a;
+  background: rgba(140, 42, 35, 0.08);
+}
+
+.preorder-icon {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+  flex: none;
 }
 
 .season-note {

@@ -322,7 +322,7 @@ async function start() {
         note.textContent = problem;
         const chat = bakeryChatLink(problem);
         if (chat) {
-          const link = element('a', 'Message the bakery on WhatsApp \u2197', 'sf-chat-link');
+          const link = element('a', 'Message the bakery on WhatsApp', 'sf-chat-link');
           link.href = chat; link.target = '_blank'; link.rel = 'noopener noreferrer';
           note.append(' ', link);
         }
