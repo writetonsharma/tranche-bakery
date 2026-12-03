@@ -1855,6 +1855,25 @@ footer p {
   transform: translateY(-1px);
 }
 
+/* Drawn "i" badge so the chip reads as tappable for more information (no emoji-prone glyph). */
+.info-icon::after {
+  content: "i";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 3px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  box-sizing: border-box;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 10px;
+  font-style: italic;
+  font-weight: 700;
+  line-height: 1;
+}
+
 /* Modal */
 .modal {
   display: none;
