@@ -2,6 +2,15 @@ import { validDate } from './model.mjs';
 
 export const RETAIL_LIMIT = 5;
 export const ESTIMATE_WARNING = 'Final total shown before payment.';
+// The bakery's own WhatsApp (people answer it), not the ordering bot.
+const BAKERY_CHAT = 'https://wa.me/918796770308?text=';
+
+/** WhatsApp link for a basket note that asks the customer to contact the bakery, or null. */
+export function bakeryChatLink(problem) {
+  if (!/contact the bakery/.test(problem)) return null;
+  const text = /bulk order/.test(problem) ? 'Hi, I would like to place a bulk order.' : 'Hi, I need help with my website order.';
+  return BAKERY_CHAT + encodeURIComponent(text);
+}
 export const totalItems = lines => lines.reduce((sum, line) => sum + line.quantity, 0);
 const amount = value => typeof value === 'number' && Number.isFinite(value) && value >= 0 &&
   Number.isSafeInteger(Math.round(value * 100)) && Math.abs(value * 100 - Math.round(value * 100)) < 0.00001;

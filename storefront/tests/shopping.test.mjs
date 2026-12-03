@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { ApiError, StorefrontApi } from '../api.mjs';
 import {
   RETAIL_LIMIT, ESTIMATE_WARNING, shoppingInput, validateShopping, fitsDate,
-  basketReadiness, additionProblem, mergeBaskets, estimatePaise, totalItems
+  basketReadiness, additionProblem, mergeBaskets, estimatePaise, totalItems, bakeryChatLink
 } from '../shopping-model.mjs';
 
 // Fixed contract fixtures: no clock, network, account, storage or provider calls.
@@ -382,6 +382,17 @@ test('merge adds matching IDs, sorts all lines, keeps inputs and prioritizes a f
   raw.dates[1].itemIds = [1, 2];
   assert.equal(mergeBaskets(local, saved, validateShopping(raw)).date, '');
   assert.equal(mergeBaskets(local, saved, null).date, '');
+});
+
+test('basket notes that send customers to the bakery carry a WhatsApp chat link', () => {
+  const checked = validateShopping(snapshot());
+  const full = additionProblem(checked, basket([line(1, RETAIL_LIMIT)], DATES[0]), 1);
+  assert.match(full, /limited to five items/);
+  assert.equal(bakeryChatLink(full),
+    'https://wa.me/918796770308?text=' + encodeURIComponent('Hi, I would like to place a bulk order.'));
+  assert.match(bakeryChatLink('Basket unchanged. Availability needs rechecking; refresh availability or contact the bakery.'),
+    /^https:\/\/wa\.me\/918796770308\?text=Hi%2C%20I%20need%20help/);
+  assert.equal(bakeryChatLink('Final total shown before payment.'), null);
 });
 
 test('merge retains overflow including 99 + 99 without truncating, capping or dropping products', () => {
