@@ -8,7 +8,7 @@
 
   <!-- Reuse same fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="styles.css?v=20261205-1">
+	<link rel="stylesheet" href="styles.css?v=20261205-2">
 	<link rel="stylesheet" href="storefront/storefront.css?v=20261203-1">
 	<script src="storefront/config.js"></script>
 	<script type="module" src="storefront/storefront.mjs"></script>
@@ -206,17 +206,22 @@
 		</div>
         <div class="text">
 		  <h3>Cranberry &amp; White Chocolate Cookies</h3>
-		  <p>Generously sized, hand-portioned cookies bringing together creamy white chocolate and the bright tartness of dried cranberries. Made with real butter and brown sugar, each cookie is baked for lightly set edges and a soft, tender centre.</p>
-		  <p>Chunks of white chocolate melt into the buttery dough, while the cranberries add little bursts of fruitiness to balance the sweetness. A festive combination of rich, creamy and tart flavours, made in small batches and baked fresh for the season.</p>
+		  <p>Generously sized, hand-portioned cookies bringing together creamy white couverture chocolate and the bright tartness of dried cranberries. Made with real butter and brown sugar, each cookie is baked for lightly set edges and a soft, tender centre.</p>
+		  <p>Chunks of white couverture melt into the buttery dough, while the cranberries add little bursts of fruitiness to balance the sweetness. A festive combination of rich, creamy and tart flavours, made in small batches and baked fresh for the season.</p>
 		  <p>Eggless, with no preservatives or artificial flavourings.</p>
 		  <p class="diet-note">Eggless &middot; made with butter &middot; no preservatives</p>
+			<ul>
+			  <li>Real white couverture chunks &mdash; cocoa-butter chocolate, never compound</li>
+			  <li>Tart dried cranberries to balance the sweetness</li>
+			  <li>Hand-portioned at 55 g, five to a pack</li>
+			</ul>
 		  <button class="toggle-btn">View Details &#8595;</button>
 		  <div class="details">
 			<p><strong>Ingredients</strong><br>
-			Refined wheat flour, butter, white chocolate, brown sugar, caster sugar, whole milk, dried cranberries, cornflour, natural vanilla, sea salt, raising agent (baking soda).
+			Refined wheat flour, butter, white chocolate couverture, brown sugar, caster sugar, whole milk, dried cranberries, cornflour, natural vanilla, sea salt, raising agent (baking soda).
 			</p>
 			<p><strong>What to Expect</strong><br>
-			A rich, buttery cookie with crisp edges and a soft centre. Sweet, creamy white chocolate is balanced by the sharpness of the cranberries.</p>
+			A rich, buttery cookie with crisp edges and a soft centre. Sweet, creamy white couverture is balanced by the sharpness of the cranberries.</p>
 			<p><strong>Pack Profile</strong><br>
 			Pack of 5 cookies, portioned at 55 g each<br>
 			Eggless &middot; no improvers or preservatives<br>
@@ -1326,28 +1331,53 @@
 		</h2>
 
       <div class="flex hamper-intro">
-        <div class="image">
-          <div class="hamper-shots">
-            <figure>
-              <img
-                src="./Images/HomePage/GiftHamper.jpg"
-                srcset="./Images/HomePage/GiftHamper-phone.jpg 560w, ./Images/HomePage/GiftHamper-tablet.jpg 960w, ./Images/HomePage/GiftHamper-desktop.jpg 1400w"
-                sizes="(max-width: 768px) 46vw, (max-width: 1200px) 30vw, 380px"
-                alt="Two woven gift hampers wrapped in gold-flecked tulle and tied with gold ribbon"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
-            <figure>
-              <img
-                src="./Images/HomePage/GiftHamperOpen.jpg"
-                srcset="./Images/HomePage/GiftHamperOpen-phone.jpg 560w, ./Images/HomePage/GiftHamperOpen-tablet.jpg 960w, ./Images/HomePage/GiftHamperOpen-desktop.jpg 1400w"
-                sizes="(max-width: 768px) 46vw, (max-width: 1200px) 30vw, 380px"
-                alt="An open woven hamper seen from above, packed with Tranch&eacute; tins, glassine bags, a window box of bakes, a bag of biscotti, a ribboned box, a jar and a handwritten thank-you card"
-                loading="lazy"
-                decoding="async"
-              >
-            </figure>
+        <div class="image hamper-slider" data-slider>
+          <div class="hamper-stage">
+            <div class="hamper-track" tabindex="0" aria-label="Gift hamper photos, swipe or use the arrows">
+              <figure class="hamper-slide">
+                <img
+                  src="./Images/Products/Hampers/GiftHamper1.jpg"
+                  srcset="./Images/Products/Hampers/GiftHamper1-phone.jpg 560w, ./Images/Products/Hampers/GiftHamper1-tablet.jpg 960w, ./Images/Products/Hampers/GiftHamper1-desktop.jpg 1400w"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 58vw, 700px"
+                  alt="An open woven hamper seen from above, packed with Tranch&eacute; tins, glassine bags of bakes, a ribboned box, a window box of cookies, biscotti and a handwritten thank-you card"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </figure>
+              <figure class="hamper-slide">
+                <img
+                  src="./Images/Products/Hampers/GiftHamper2.jpg"
+                  srcset="./Images/Products/Hampers/GiftHamper2-phone.jpg 560w, ./Images/Products/Hampers/GiftHamper2-tablet.jpg 960w, ./Images/Products/Hampers/GiftHamper2-desktop.jpg 1400w"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 58vw, 700px"
+                  alt="A woven basket with braided handles, packed with biscotti tied in green ribbon, Tranch&eacute; tins and boxed bakes"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </figure>
+              <figure class="hamper-slide">
+                <img
+                  src="./Images/Products/Hampers/GiftHamper3.jpg"
+                  srcset="./Images/Products/Hampers/GiftHamper3-phone.jpg 560w, ./Images/Products/Hampers/GiftHamper3-tablet.jpg 960w, ./Images/Products/Hampers/GiftHamper3-desktop.jpg 1400w"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 58vw, 700px"
+                  alt="A woven hamper wrapped in gold-dotted tulle and tied with a yellow satin ribbon"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </figure>
+              <figure class="hamper-slide">
+                <img
+                  src="./Images/Products/Hampers/GiftHamper4.jpg"
+                  srcset="./Images/Products/Hampers/GiftHamper4-phone.jpg 560w, ./Images/Products/Hampers/GiftHamper4-tablet.jpg 960w, ./Images/Products/Hampers/GiftHamper4-desktop.jpg 1400w"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 58vw, 700px"
+                  alt="Two woven gift hampers wrapped in gold-flecked tulle and tied with gold ribbon"
+                  loading="lazy"
+                  decoding="async"
+                >
+              </figure>
+            </div>
+            <button type="button" class="hamper-nav prev" data-slide="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+            <button type="button" class="hamper-nav next" data-slide="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+            <div class="hamper-dots" role="group" aria-label="Choose a photo"></div>
           </div>
         </div>
         <div class="text">
@@ -1462,7 +1492,7 @@
 	  </div>
 	</div>
 
-	<script src="scripts/site.js?v=20261126-1"></script>
+	<script src="scripts/site.js?v=20261205-1"></script>
 	<script>
 		/* ---------- Pricing, dough type & launch offers ----------
 		   Fallbacks only: the storefront replaces every price and offer number below with
@@ -1910,6 +1940,48 @@
 
 	window.addEventListener('DOMContentLoaded', stabilizeHashTarget);
 	window.addEventListener('DOMContentLoaded', holdHashTarget);
+
+	document.querySelectorAll('[data-slider]').forEach(slider => {
+	  const track = slider.querySelector('.hamper-track');
+	  const slides = Array.from(track.children);
+	  const dotsRoot = slider.querySelector('.hamper-dots');
+	  const prev = slider.querySelector('.hamper-nav.prev');
+	  const next = slider.querySelector('.hamper-nav.next');
+	  const current = () => Math.round(track.scrollLeft / Math.max(track.clientWidth, 1));
+	  const go = index => {
+		const target = Math.max(0, Math.min(index, slides.length - 1));
+		track.scrollTo({ left: target * track.clientWidth, behavior: 'smooth' });
+	  };
+	  const dots = slides.map((_, index) => {
+		const dot = document.createElement('button');
+		dot.type = 'button';
+		dot.setAttribute('aria-label', `Show photo ${index + 1} of ${slides.length}`);
+		dot.addEventListener('click', () => go(index));
+		dotsRoot.append(dot);
+		return dot;
+	  });
+	  const sync = () => {
+		const index = current();
+		dots.forEach((dot, i) => dot.setAttribute('aria-current', i === index ? 'true' : 'false'));
+		prev.disabled = index === 0;
+		next.disabled = index === slides.length - 1;
+	  };
+	  prev.addEventListener('click', () => go(current() - 1));
+	  next.addEventListener('click', () => go(current() + 1));
+	  track.addEventListener('keydown', event => {
+		if (event.key === 'ArrowLeft') { event.preventDefault(); go(current() - 1); }
+		if (event.key === 'ArrowRight') { event.preventDefault(); go(current() + 1); }
+	  });
+	  let pending = false;
+	  track.addEventListener('scroll', () => {
+		if (pending) return;
+		pending = true;
+		window.requestAnimationFrame(() => { pending = false; sync(); });
+	  }, { passive: true });
+	  // Keep the same photo in view when a phone rotates or the window resizes.
+	  window.addEventListener('resize', () => track.scrollTo({ left: current() * track.clientWidth }));
+	  sync();
+	});
 	window.addEventListener('load', stabilizeHashTarget);
 	window.addEventListener('pageshow', stabilizeHashTarget);
 	window.addEventListener('hashchange', stabilizeHashTarget);

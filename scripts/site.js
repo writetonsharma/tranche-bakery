@@ -76,7 +76,7 @@
 
   // Containers that already carry a chip (hero, AI test images) keep theirs.
   const photoFrames = '.gallery, .hero-media, .showcase-slice .image, .why-section .image, .page-grid .image, ' +
-    '.showcase-full-width, .process-card, .hamper-shots figure';
+    '.showcase-full-width, .process-card, .hamper-shots figure, .hamper-stage';
   document.querySelectorAll(photoFrames).forEach(function (container, index) {
     const img = container.querySelector('img');
     if (!img || container.querySelector('.info-icon')) return;
