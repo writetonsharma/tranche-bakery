@@ -1,6 +1,9 @@
-// Seasonal sections stay hidden until LIVE_SEASON is set. ?preview=christmas shows them for this tab; ?preview=off clears it.
+// THE season switch: set LIVE_SEASON = "christmas" to show every [data-season-only="christmas"] block
+// (home band, breads section, nav link) and hide [data-season-hide="christmas"]; "" turns it all off.
+// When flipping it, bump season.js?v= on index.html and breads.html.
+// ?preview=christmas shows it for this tab only; ?preview=off clears the preview.
 (function () {
-  var LIVE_SEASON = "";
+  var LIVE_SEASON = "christmas";
   var KNOWN_SEASONS = ["christmas"];
   var STORAGE_KEY = "tranche.previewSeason";
   var season = LIVE_SEASON;

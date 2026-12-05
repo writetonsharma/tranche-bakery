@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <script src="scripts/season.js?v=20261125-1"></script>
+  <script src="scripts/season.js?v=20261205-1"></script>
 	<title>Products - TRANCHÉ</title>
 
   <!-- Reuse same fonts -->
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
-	<link rel="stylesheet" href="styles.css?v=20261203-3">
+	<link rel="stylesheet" href="styles.css?v=20261205-1">
 	<link rel="stylesheet" href="storefront/storefront.css?v=20261203-1">
 	<script src="storefront/config.js"></script>
 	<script type="module" src="storefront/storefront.mjs"></script>
@@ -118,13 +118,14 @@
 		  <button class="toggle-btn">View Details &#8595;</button>
 		  <div class="details">
 			<p><strong>Ingredients</strong><br>
-			Dried fruit (black raisins, golden raisins, dates, cranberries), refined wheat flour, sweetened condensed milk (milk solids, sugar), butter, dark rum (rum-soaked version) or fresh orange juice (alcohol-free version), caramel (sugar), walnuts (tree nuts), almonds (tree nuts), brown sugar, spices (cinnamon, ginger, nutmeg, clove, star anise), raising agents (baking powder, baking soda), orange zest, sea salt, vanilla.
+			Dried fruit (black raisins, golden raisins, dates, cranberries), refined wheat flour, sweetened condensed milk (milk solids, sugar), butter, dark rum (rum-soaked version) or fresh orange juice (alcohol-free version), caramel (sugar), walnuts (tree nuts), almonds (tree nuts), brown sugar, spices (cinnamon, ginger, nutmeg, clove, star anise), raising agents (baking powder, baking soda), orange zest, sea salt, vanilla.<br>
+			Large cake topping: dried fruit (cranberries, black raisins, golden raisins, dates, dried orange), fresh orange juice, cashews (tree nuts), almonds (tree nuts), sugar, dark rum (rum-soaked version).
 			</p>
 			<p><strong>What to Expect</strong><br>
 			A moist, closely packed fruit cake with warm spice, a caramel depth and a bright orange note. Its dark colour comes from caramel made in our kitchen, brown sugar and the fruit itself, never from added colouring. The rum-soaked version keeps some of its alcohol, because the fruit is soaked in rum before baking and the cake is brushed with rum afterwards; choose the alcohol-free version for children or anyone avoiding alcohol.</p>
 			<p><strong>Cake Profile</strong><br>
 			Regular: single small tin, the same size as our tea cakes, approx 450–500g<br>
-			Large: 7-inch round, twice the regular recipe, approx 900g–1kg<br>
+			Large: 7-inch round, twice the regular recipe, approx 900g&ndash;1kg before its glazed fruit-and-nut topping<br>
 			Rum-soaked or alcohol-free (orange-soaked)<br>
 			Eggless &middot; no preservatives, artificial colours, emulsifiers or cake enhancers
 			</p>
@@ -1323,7 +1324,39 @@
 		<h2 class="section-divider">
 		  <span>Gift Hampers</span>
 		</h2>
-		<p class="rolls-intro">Our bakes, packed and ready to give &mdash; for festive celebrations, housewarmings, corporate gifting or a simple thank you. Every hamper is baked for your order and packed the morning it goes out. Pick a size and we&rsquo;ll put the selection together with you on WhatsApp.</p>
+
+      <div class="flex hamper-intro">
+        <div class="image">
+          <div class="hamper-shots">
+            <figure>
+              <img
+                src="./Images/HomePage/GiftHamper.jpg"
+                srcset="./Images/HomePage/GiftHamper-phone.jpg 560w, ./Images/HomePage/GiftHamper-tablet.jpg 960w, ./Images/HomePage/GiftHamper-desktop.jpg 1400w"
+                sizes="(max-width: 768px) 46vw, (max-width: 1200px) 30vw, 380px"
+                alt="Two woven gift hampers wrapped in gold-flecked tulle and tied with gold ribbon"
+                loading="lazy"
+                decoding="async"
+              >
+            </figure>
+            <figure>
+              <img
+                src="./Images/HomePage/GiftHamperOpen.jpg"
+                srcset="./Images/HomePage/GiftHamperOpen-phone.jpg 560w, ./Images/HomePage/GiftHamperOpen-tablet.jpg 960w, ./Images/HomePage/GiftHamperOpen-desktop.jpg 1400w"
+                sizes="(max-width: 768px) 46vw, (max-width: 1200px) 30vw, 380px"
+                alt="An open woven hamper seen from above, packed with Tranch&eacute; tins, glassine bags, a window box of bakes, a bag of biscotti, a ribboned box, a jar and a handwritten thank-you card"
+                loading="lazy"
+                decoding="async"
+              >
+            </figure>
+          </div>
+        </div>
+        <div class="text">
+          <h3 class="hamper-intro-title">Thoughtfully curated. Beautifully packed.</h3>
+          <p>A collection of artisan bakes, gourmet treats and little indulgences, brought together in a basket that&rsquo;s ready to hand over &mdash; for festive celebrations, housewarmings, corporate gifting or a simple thank you.</p>
+          <p>Every hamper is baked for your order and packed the morning it goes out. Pick a size below and we&rsquo;ll put the selection together with you on WhatsApp.</p>
+          <p class="hamper-closer">Made fresh. Packed with care. Ready to gift.</p>
+        </div>
+      </div>
 
       <div class="hamper-grid">
         <article class="hamper-card">
@@ -1796,6 +1829,22 @@
 		  [150, 350, 700].forEach(delay => window.setTimeout(alignHashTarget, delay));
 		}
 
+		// Phones (Safari has no scroll anchoring) keep growing the page as photos and prices load
+		// above the target, which drifts a deep link onto an earlier section. Re-align on every
+		// layout change until the visitor scrolls or touches, or a few seconds pass.
+		function holdHashTarget() {
+		  if (!window.location.hash || !('ResizeObserver' in window)) return;
+		  const events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+		  const observer = new ResizeObserver(() => alignHashTarget());
+		  const release = () => {
+			observer.disconnect();
+			events.forEach(type => window.removeEventListener(type, release));
+		  };
+		  observer.observe(document.body);
+		  events.forEach(type => window.addEventListener(type, release, { passive: true }));
+		  window.setTimeout(release, 8000);
+		}
+
 	// Seasonal sections hidden by the switch take no space, so they must not drive the active tab.
 	const sections = Array.from(document.querySelectorAll("section[id]")).filter(section => section.getClientRects().length);
 	const navLinks = document.querySelectorAll(".category-nav a");
@@ -1860,6 +1909,7 @@
 	}
 
 	window.addEventListener('DOMContentLoaded', stabilizeHashTarget);
+	window.addEventListener('DOMContentLoaded', holdHashTarget);
 	window.addEventListener('load', stabilizeHashTarget);
 	window.addEventListener('pageshow', stabilizeHashTarget);
 	window.addEventListener('hashchange', stabilizeHashTarget);
