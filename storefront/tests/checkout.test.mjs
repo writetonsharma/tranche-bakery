@@ -683,7 +683,9 @@ test('mock DOM automatically resumes account basket/defaults, reviews immutable 
   }
 });
 
-test('delivery pin prompt waits for a paid website order and never leaks private detail', async () => {
+for (const [label, location, asks] of [['without a saved pin', { latitude: null, longitude: null }, true],
+  ['with a saved pin', { latitude: 28.45, longitude: 77.02 }, false], ['when the pin lookup fails', null, true]]) {
+test(`delivery pin prompt waits for a paid website order and never leaks private detail (${label})`, async () => {
   const originalDocument = globalThis.document;
   const originalNavigator = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
   const nodes = [];
@@ -716,8 +718,10 @@ test('delivery pin prompt waits for a paid website order and never leaks private
       if (path === `/api/account/orders/${id}`) return owned();
       if (path === '/api/account/profile') return { version: 2, ...details };
       if (path === '/api/cart') return structuredClone(cart);
+      if (path === '/api/account/location') { locationCalls++; if (location) return location; throw new Error('offline'); }
       throw new Error(`Unexpected checkout request: ${path}`);
     } };
+    let locationCalls = 0;
     checkout = attachCheckout({ api, ui: { auth: new Node('section'), dialog: { open: true } },
       getShopping: () => ({ dates: [{ date: basket.date, maxItems: 5, itemIds: [...ids] }] }),
       allowedIds: ids, getBasket: () => structuredClone(basket), onBasket: () => {} });
@@ -730,11 +734,18 @@ test('delivery pin prompt waits for a paid website order and never leaks private
     await checkout.resume();
     assert.equal(checkout.flow.state.result.status, 'PAYABLE');
     assert.equal(select('sf-pin-link').hidden, true, 'nothing is asked before payment lands');
+    assert.equal(locationCalls, 0);
 
     status = 'PAID';
     await checkout.resume();
     assert.equal(checkout.flow.state.result.status, 'PAID');
-    assert.equal(select('sf-pin-link').hidden, false);
+    assert.equal(select('sf-pin-link').hidden, true, 'nothing is asked until the saved pin is known');
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(select('sf-pin-link').hidden, !asks);
+    await checkout.resume();
+    await new Promise(resolve => setTimeout(resolve, 0));
+    assert.equal(locationCalls, 1, 'the saved pin is checked once per paid order');
+    assert.equal(select('sf-pin-link').hidden, !asks);
 
     checkout.suspend('offline');
     assert.equal(select('sf-pin-link').hidden, true, 'suspended checkout hides every order-specific control');
@@ -744,3 +755,4 @@ test('delivery pin prompt waits for a paid website order and never leaks private
     if (originalNavigator) Object.defineProperty(globalThis, 'navigator', originalNavigator); else delete globalThis.navigator;
   }
 });
+}

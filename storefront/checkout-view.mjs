@@ -2,6 +2,7 @@ import { element, button, renderQuote } from './view.mjs';
 import { CheckoutFlow } from './checkout-flow.mjs';
 import { BasketSync } from './basket-sync.mjs';
 import { PIN_UPDATE_LINK } from './checkout-model.mjs';
+import { validateLocation } from './account-model.mjs';
 
 // Called only behind BOTH strict feature flags. No checkout DOM/listeners otherwise.
 export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIdentityLost, onActivity, onAssociate = () => {}, guestIntent,
@@ -66,7 +67,7 @@ export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIde
     flow.cancelReview(); forgetDetails();
   }); abort.id = 'sf-checkout-abort';
   const support = element('p', 'Payment uncertain? Contact the bakery before ordering or paying again.', 'sf-note');
-  // A website order carries no pinned location, so always offer one once payment lands.
+  // Checkout copies the saved pin onto the order, so ask only when the account has none.
   const pinPrompt = element('a', 'Help us find you — add your delivery pin on WhatsApp ↗', 'sf-pin-link');
   pinPrompt.id = 'sf-pin-link'; pinPrompt.href = PIN_UPDATE_LINK;
   pinPrompt.target = '_blank'; pinPrompt.rel = 'noopener noreferrer';
@@ -84,6 +85,8 @@ export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIde
   let resuming;
   let resumeEpoch = 0;
   let adoptedFor = null;
+  let pinCheckedFor = null;
+  let pinMissing = false;
   const pageActive = () => navigator.onLine !== false && !document.hidden;
   const networkActive = () => pageActive() && !ui.opening && !ui.closing;
   const sync = new BasketSync({ api, allowedIds, getBasket, onBasket, onIdentityLost, onAssociate, getShopping, guestIntent,
@@ -191,7 +194,15 @@ export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIde
     // Poll only an already owned opaque ID, at most ten GETs, no hidden-page work.
     newOrder.hidden = !active || !['PAID', 'CANCELLED', 'EXPIRED'].includes(state.result?.status);
     newOrder.disabled = state.busy;
-    pinPrompt.hidden = !privateVisible || state.result?.status !== 'PAID';
+    if (privateVisible && state.result?.status === 'PAID' && state.attempt?.id && pinCheckedFor !== state.attempt.id) {
+      const id = state.attempt.id;
+      pinCheckedFor = id; pinMissing = false;
+      // A failed lookup still asks: an unneeded prompt is harmless, a missing pin is not.
+      Promise.resolve().then(() => api.request('/api/account/location')).then(validateLocation)
+        .then(pin => pin === null, () => true)
+        .then(missing => { if (pinCheckedFor === id) { pinMissing = missing; render(flow.state); } });
+    }
+    pinPrompt.hidden = !privateVisible || state.result?.status !== 'PAID' || !pinMissing;
     if (networkActive() && !state.suspended && !state.busy && ['PAYABLE', 'CREATING', 'UNKNOWN'].includes(state.result?.status) && flow.polls < 10) {
       pollTimer = setTimeout(() => { if (networkActive()) flow.poll(); }, 5000);
     }
@@ -210,7 +221,7 @@ export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIde
     identity(id) {
       const next = Number.isSafeInteger(id) ? id : null;
       if (next !== flow.identity) {
-        resumeEpoch++; resuming = null;
+        resumeEpoch++; resuming = null; pinCheckedFor = null; pinMissing = false;
         clearFields(); fieldsTouched = false; pendingDefaults = null; defaultsApplied = false;
       }
       // Flow must clear the old attempt before account-basket removal notifies the outer UI.
