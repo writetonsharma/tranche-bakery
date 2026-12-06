@@ -1768,6 +1768,10 @@ footer p {
   display: none !important;
 }
 
+.gallery picture {
+  display: contents;
+}
+
 .gallery .main-img {
   width: 100%;
   height: auto;
