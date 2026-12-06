@@ -65,7 +65,7 @@ export function createDrawer() {
   date.id = 'sf-date';
   dateLabel.htmlFor = date.id;
   dateLabel.append(date);
-  const dateHint = element('p', 'We deliver every morning except Wednesday. Order by 5 PM for most next-morning deliveries.', 'sf-note sf-date-hint');
+  const dateHint = element('p', 'We deliver every morning. Order by 5 PM for most next-morning deliveries.', 'sf-note sf-date-hint');
   const totals = element('div', undefined, 'sf-totals');
   totals.id = 'sf-totals';
   const refresh = button('Check availability again', () => {});

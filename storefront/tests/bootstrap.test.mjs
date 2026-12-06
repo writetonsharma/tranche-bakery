@@ -182,7 +182,7 @@ test('real drawer uses concise accessible copy and qualifies card prices and sub
     assert.match(f.node('#sf-totals h3').textContent, /^Estimated subtotal:/);
     assert.equal(f.node('#sf-totals .sf-delivery-note').textContent, 'Plus ₹65 delivery, unless an offer makes it free.');
     assert.equal(f.node('#sf-totals .sf-note:last-child').textContent, 'Final total shown before payment.');
-    assert.match(f.node('.sf-date-hint').textContent, /except Wednesday/);
+    assert.match(f.node('.sf-date-hint').textContent, /every morning/);
     assert.equal(f.node('#sf-refresh').hidden, true, 'manual recheck appears only when availability needs it');
     assert.match([...f.node('#sf-date').options][1].textContent, /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \d{1,2} [A-Z][a-z]{2}$/);
     const text = f.node('#sf-drawer').textContent + f.node('.sf-card-action').textContent;
