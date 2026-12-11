@@ -416,16 +416,16 @@ test('409 conflict never blindly retries or reloads; explicit load alone consent
   await flow.load();
   assert.equal(flow.state.needsReload, false);
 });
-test('credit-applied and zero quotes cannot create an attempt; hidden credit balance rejection maps support', async () => {
-  for (const values of [{ creditApplied: 1 }, { totalAmount: 0 }]) {
+test('zero quotes cannot create an attempt, credit-applied quotes can; hidden credit balance rejection maps support', async () => {
+  for (const [values, attempts] of [[{ totalAmount: 0 }, 0], [{ creditApplied: 1 }, 1]]) {
     const { flow, calls } = fixture();
     await flow.load();
     const original = flow.api.request;
     flow.api.request = (path, ...args) => path === '/api/checkout/prepare' ?
       Promise.resolve({ ...prepared, quote: { ...quote, ...values } }) : original(path, ...args);
     await flow.prepare(); await flow.confirm(details);
-    assert.equal(calls.filter(c => c.path === '/api/checkout').length, 0);
-    assert.match(flow.state.message, /support|credit/i);
+    assert.equal(calls.filter(c => c.path === '/api/checkout').length, attempts);
+    if (!attempts) assert.match(flow.state.message, /support/i);
   }
   const { flow } = fixture(() => { throw Object.assign(new Error('secret'), { status: 409, code: 'CREDIT_SUPPORT_REQUIRED' }); });
   await flow.load(); await flow.prepare(); await flow.confirm(details);

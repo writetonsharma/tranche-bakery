@@ -42,6 +42,9 @@ function fixture(handler = () => undefined) {
 test('profile exact schema, empty GET suggestions and explicit safe PUT rules', () => {
   assert.deepEqual(validateProfile(profile), profile);
   assert.ok(Object.isFrozen(validateProfile(profile)));
+  assert.equal(validateProfile({ ...profile, creditBalance: 65.5 }).creditBalance, 65.5);
+  for (const creditBalance of [-1, '65', null, Infinity]) assert.throws(() => validateProfile({ ...profile, creditBalance }));
+  assert.equal(Object.hasOwn(profileInput({ ...profile, creditBalance: 10 }), 'creditBalance'), false);
   assert.equal(validateProfile({ ...profile, name: '', address: '', deliveryPreference: '', loafPreference: '' }).name, '');
   assert.equal(profileInput({ ...profile, name: '  Test Customer  ' }).name, 'Test Customer');
   for (const version of ['0', -1, 1.2, Infinity, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => validateProfile({ ...profile, version }));

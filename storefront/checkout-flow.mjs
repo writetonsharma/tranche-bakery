@@ -177,8 +177,8 @@ export class CheckoutFlow {
         return;
       }
       if (value.promo?.status === 'INVALID' && this.promoCode === promoCode) this.promoCode = null;
-      if (value.quote.creditApplied > 0 || value.quote.totalAmount <= 0) {
-        this.state.message = problemMessage(value.quote.creditApplied > 0 ? 'CREDIT_SUPPORT_REQUIRED' : 'ZERO_PAYABLE_SUPPORT_REQUIRED'); return;
+      if (value.quote.totalAmount <= 0) {
+        this.state.message = problemMessage('ZERO_PAYABLE_SUPPORT_REQUIRED'); return;
       }
       this.state.prepared = value; this.state.suspended = false;
       this.state.message = promoCode ? `${promoMessage(value.promo)} Check your total and delivery details.` :

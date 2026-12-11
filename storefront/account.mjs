@@ -179,7 +179,7 @@ export function attachAccount({ root, api, win = window, doc = document }) {
   const signin = doc.getElementById('account-signin');
   const logout = doc.getElementById('account-logout');
   const shop = doc.getElementById('account-shop');
-  let form, fields, save, reload, locationRoot, subscriptionRoot, historyRoot, detailRoot, previousProfile;
+  let form, fields, save, reload, creditRoot, locationRoot, subscriptionRoot, historyRoot, detailRoot, previousProfile;
   let openDetailId = null;
   let linkTimer;
   let channel;
@@ -192,7 +192,7 @@ export function attachAccount({ root, api, win = window, doc = document }) {
     for (const link of root.querySelectorAll('a')) { link.removeAttribute('href'); link.textContent = ''; }
     root.replaceChildren(); root.hidden = true;
     openDetailId = null;
-    form = fields = save = reload = locationRoot = subscriptionRoot = historyRoot = detailRoot = previousProfile = null;
+    form = fields = save = reload = creditRoot = locationRoot = subscriptionRoot = historyRoot = detailRoot = previousProfile = null;
   }
   function makeForm() {
     const card = node('section', undefined, 'account-card');
@@ -222,7 +222,8 @@ export function attachAccount({ root, api, win = window, doc = document }) {
       controller.save(Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value])));
     });
     locationRoot = node('div');
-    card.append(heading, help, form, locationRoot);
+    creditRoot = node('p', '', 'account-note account-credit'); creditRoot.hidden = true;
+    card.append(heading, help, creditRoot, form, locationRoot);
     subscriptionRoot = node('section', undefined, 'account-card account-subscription');
     subscriptionRoot.setAttribute('aria-label', 'Weekly subscription'); root.append(subscriptionRoot, card);
     const orders = node('section', undefined, 'account-card'); orders.append(node('h2', 'From our oven to your table'));
@@ -369,6 +370,9 @@ export function attachAccount({ root, api, win = window, doc = document }) {
     reload.hidden = !!state.profile && !state.conflict;
     reload.textContent = state.profile ? 'Discard changes and load saved details' : 'Try saved details again';
     reload.className = state.conflict ? 'account-conflict' : '';
+    const credit = state.profile?.creditBalance ?? 0;
+    creditRoot.hidden = !(credit > 0);
+    creditRoot.textContent = credit > 0 ? `Account credit: ${money.format(credit)}. It comes off your next order automatically.` : '';
     for (const link of locationRoot.querySelectorAll('a')) { link.removeAttribute('href'); link.textContent = ''; }
     locationRoot.replaceChildren();
     if (state.location) {

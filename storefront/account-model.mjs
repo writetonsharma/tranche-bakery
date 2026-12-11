@@ -2,6 +2,8 @@ import { validateQuote, validateLineStructure, validDate } from './model.mjs';
 import { fulfillment, immutable, OPAQUE_ID, paymentUrl, validateCheckout } from './checkout-model.mjs';
 
 const profileKeys = 'address,deliveryPreference,loafPreference,name,version';
+// Read-only; older backends omit it.
+const creditProfileKeys = 'address,creditBalance,deliveryPreference,loafPreference,name,version';
 const statuses = new Set(['CREATING', 'UNKNOWN', 'PAYABLE', 'PAID', 'REVIEW_REQUIRED', 'CANCELLED', 'EXPIRED']);
 const orderStatuses = new Set(['INVOICED', 'PENDING_CONFIRMATION', 'PENDING_PAYMENT_SCREENSHOT',
   'PAYMENT_SCREENSHOT_RECEIVED', 'PAYMENT_SCREENSHOT_VERIFIED', 'PAYMENT_REVIEW_REQUIRED',
@@ -38,7 +40,9 @@ function metadata(value) {
 
 // GET suggestions are not consent. Only profileInput/explicit PUT uses saving rules.
 export function validateProfile(value, { saving = false } = {}) {
-  exact(value, profileKeys);
+  const withCredit = Boolean(value) && typeof value === 'object' && Object.hasOwn(value, 'creditBalance');
+  exact(value, withCredit ? creditProfileKeys : profileKeys);
+  if (withCredit && !amount(value.creditBalance)) throw new Error('Invalid account credit');
   if (!Number.isSafeInteger(value.version) || value.version < 0 ||
       value.version > Number.MAX_SAFE_INTEGER - (saving ? 1 : 0)) throw new Error('Invalid profile version');
   text(value.name, saving ? 1 : 0, 100);
@@ -49,7 +53,8 @@ export function validateProfile(value, { saving = false } = {}) {
   if (!['', 'GATE', 'DOOR', 'IN_PERSON'].includes(value.deliveryPreference) ||
       !['', 'SLICED', 'WHOLE'].includes(value.loafPreference)) throw new Error('Invalid profile preferences');
   return immutable({ version: value.version, name: value.name.trim(), address: value.address.trim(),
-    deliveryPreference: value.deliveryPreference, loafPreference: value.loafPreference });
+    deliveryPreference: value.deliveryPreference, loafPreference: value.loafPreference,
+    ...(withCredit ? { creditBalance: value.creditBalance } : {}) });
 }
 export function profileInput(value) { return validateProfile(value, { saving: true }); }
 
