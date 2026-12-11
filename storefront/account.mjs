@@ -222,8 +222,8 @@ export function attachAccount({ root, api, win = window, doc = document }) {
       controller.save(Object.fromEntries(Object.entries(fields).map(([key, input]) => [key, input.value])));
     });
     locationRoot = node('div');
-    creditRoot = node('p', '', 'account-note account-credit'); creditRoot.hidden = true;
-    card.append(heading, help, creditRoot, form, locationRoot);
+    creditRoot = node('div', undefined, 'account-credit'); creditRoot.hidden = true;
+    card.append(creditRoot, heading, help, form, locationRoot);
     subscriptionRoot = node('section', undefined, 'account-card account-subscription');
     subscriptionRoot.setAttribute('aria-label', 'Weekly subscription'); root.append(subscriptionRoot, card);
     const orders = node('section', undefined, 'account-card'); orders.append(node('h2', 'From our oven to your table'));
@@ -372,7 +372,9 @@ export function attachAccount({ root, api, win = window, doc = document }) {
     reload.className = state.conflict ? 'account-conflict' : '';
     const credit = state.profile?.creditBalance ?? 0;
     creditRoot.hidden = !(credit > 0);
-    creditRoot.textContent = credit > 0 ? `Account credit: ${money.format(credit)}. It comes off your next order automatically.` : '';
+    creditRoot.replaceChildren(...(credit > 0 ? [node('span', 'Account credit', 'account-credit-label'),
+      node('strong', money.format(credit), 'account-credit-amount'),
+      node('span', 'Taken off your next order automatically.', 'account-credit-note')] : []));
     for (const link of locationRoot.querySelectorAll('a')) { link.removeAttribute('href'); link.textContent = ''; }
     locationRoot.replaceChildren();
     if (state.location) {

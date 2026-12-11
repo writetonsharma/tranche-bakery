@@ -35,6 +35,11 @@
 .account-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .account-card form > button { margin: 0 5px 12px 0; }
 .account-page .account-conflict { border: 2px solid #8b6034; color: #684322; background: #fff3df; }
+.account-credit { display: grid; gap: 2px; margin: 0 0 24px; padding: 16px 20px; border: 1px solid #c9d3b4; border-left: 5px solid #52603a; border-radius: 10px; background: #eef2e3; color: #39442b; }
+.account-credit[hidden] { display: none; }
+.account-credit-label { font-size: .72rem; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: #52603a; }
+.account-credit-amount { font-family: 'Playfair Display', Georgia, serif; font-size: 1.7rem; font-weight: 600; line-height: 1.25; color: #2f3a22; }
+.account-credit-note { font-size: .84rem; color: #4d5840; }
 .account-order { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; border-bottom: 1px solid #e6e7db; padding: 22px 0; overflow-wrap: anywhere; }
 .account-order p { margin: 5px 0; font-size: .82rem; line-height: 1.7; }
 .account-order button { grid-column: 1 / -1; justify-self: start; }
