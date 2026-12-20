@@ -30,7 +30,9 @@ export function attachCheckout({ api, ui, allowedIds, getBasket, onBasket, onIde
   const promoApply = element('button', 'Apply code'); promoApply.type = 'submit'; promoApply.id = 'sf-promo-apply';
   const promoRemove = button('Remove code', () => { promoInput.value = ''; flow.applyPromoCode(''); });
   promoRemove.id = 'sf-promo-remove';
-  promoForm.append(promoLabel, promoApply, promoRemove);
+  const promoNote = element('p', 'Offers don\u2019t combine\u2014we automatically apply whichever saves you more.', 'sf-note sf-promo-note');
+  promoNote.id = 'sf-promo-note';
+  promoForm.append(promoLabel, promoApply, promoRemove, promoNote);
   promoForm.addEventListener('submit', event => {
     event.preventDefault();
     flow.applyPromoCode(promoInput.value);
