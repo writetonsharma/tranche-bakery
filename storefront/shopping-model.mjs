@@ -34,6 +34,7 @@ export function validateShopping(value, requestedDate = null) {
         typeof item.category !== 'string' || !amount(item.listPrice) || !amount(item.unitPrice) ||
         !['description', 'weightLabel', 'priceLabel'].every(key => item[key] === null || typeof item[key] === 'string') ||
         !(item.singleItemBatchDiscount === null || amount(item.singleItemBatchDiscount)) ||
+        !(item.soldOut === undefined || typeof item.soldOut === 'boolean') ||
         (requestedDate === null && item.singleItemBatchDiscount !== null)) throw new Error('Invalid shopping item');
     ids.add(item.id); return Object.freeze({ ...item });
   });

@@ -17,6 +17,7 @@ export const PROBLEMS = Object.freeze({
   ZERO_PAYABLE_SUPPORT_REQUIRED: 'This basket needs bakery support. A zero total does not confirm payment.',
   PAYMENT_UNAVAILABLE: 'Online payment unavailable. Contact the bakery before paying another way.',
   FULLY_BOOKED: 'This delivery date is fully booked. Choose another date and review again.',
+  LIMITED_STOCK: 'Not enough of a bake is left for this basket. Reduce the quantity and review again.',
   CHECKOUT_NOT_FOUND: 'Order status unavailable. Contact support before ordering or paying again.',
   INVALID_REQUEST: 'Check quantities, date and delivery details, then try again.',
   EMPTY_CART: 'Add a bake to your basket.', DATE_REQUIRED: 'Choose a delivery date.',

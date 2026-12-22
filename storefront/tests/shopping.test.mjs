@@ -298,6 +298,13 @@ test('scoped items do not constrain other dates eligible IDs; full dates retain 
   assert.deepEqual(validateShopping(raw, DATES[0]).items, []);
 });
 
+test('sold-out flag is optional but must be a boolean', () => {
+  const raw = snapshot();
+  raw.items = [{ ...item(1), soldOut: true }, { ...item(2), soldOut: false }];
+  assert.deepEqual(validateShopping(raw).items.map(i => i.soldOut), [true, false]);
+  raw.items[0].soldOut = 'yes';
+  assert.throws(() => validateShopping(raw), /Invalid shopping item/);
+});
 test('local additions enforce five total units rather than five per product without mutation', () => {
   const checked = validateShopping(snapshot());
   const four = basket([line(1, 2), line(2, 2)], DATES[0]);

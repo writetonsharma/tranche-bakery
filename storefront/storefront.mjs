@@ -184,6 +184,7 @@ async function start() {
   function dayLabel(value) { return dayFormat.format(new Date(`${value}T00:00:00Z`)).replace(',', ''); }
 
   function unavailableReason(id) {
+    if (prices.get(id)?.soldOut === true) return 'Sold out for now. Message the bakery to ask about more.';
     // Name the mornings a bake can come instead of a generic refusal. Never expose capacity numbers.
     const open = shopping.dates.filter(day => day.maxItems > 0 && day.itemIds.includes(id)).map(day => dayLabel(day.date));
     if (date && shopping.dates.find(day => day.date === date)?.itemIds.includes(id)) return '';
