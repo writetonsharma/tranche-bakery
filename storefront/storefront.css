@@ -13,6 +13,8 @@ body.nav-open .sf-launcher, body.modal-open .sf-launcher { visibility: hidden; }
 .sf-heading button { font-size: 26px; border-radius: 50%; flex-shrink: 0; }
 .sf-eyebrow { font-size: 11px; letter-spacing: .18em; font-weight: 500; color: #5e6847; }
 .sf-note, .sf-empty { font-size: 13px; line-height: 1.65; color: #596148; }
+.sf-note.sf-sold-out { color: #8a3b1f; font-weight: 600; background: #fbede4; border-left: 3px solid #b5532e; padding: 8px 12px; border-radius: 0 10px 10px 0; }
+.sf-note.sf-sold-out .sf-chat-link { color: #8a3b1f; }
 .sf-status { font-size: 14px; line-height: 1.6; padding: 12px 16px; border-left: 3px solid #748351; background: #ecefdf; border-radius: 0 12px 12px 0; }
 .sf-dialog button, .sf-quantity button { min-width: 44px; min-height: 44px; border: 1px solid #87946b; background: #f8faef; color: #364021; padding: 10px 14px; border-radius: 12px; font: 500 14px Inter, sans-serif; cursor: pointer; transition: background 120ms; }
 .sf-dialog button:hover:not(:disabled), .sf-quantity button:hover:not(:disabled) { background: #e3e9d2; }

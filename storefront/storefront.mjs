@@ -14,8 +14,7 @@ import { normalizePhone, authFailureMessage } from './phone-model.mjs';
  */
 function renderOffers(offers) {
   for (const [key, value] of Object.entries(offerDisplay(offers))) {
-    const card = document.querySelector(`[data-offer-card="${key}"]`);
-    if (card) card.hidden = value === null;
+    for (const card of document.querySelectorAll(`[data-offer-card="${key}"]`)) card.hidden = value === null;
     if (value === null) continue;
     const text = key === 'percent' ? `${Math.round(value)}%` : String(Math.round(value));
     for (const node of document.querySelectorAll(`[data-offer="${key}"]`)) node.textContent = text;
@@ -35,7 +34,7 @@ if (window.TRANCHE_STOREFRONT?.enabled === true && typeof HTMLDialogElement !== 
         launch();
       }
     }).catch(() => {
-      const note = element('p', 'Basket unavailable. Please order on WhatsApp.', 'sf-start-error');
+      const note = element('p', 'The basket couldn’t load. Reload this page to try again.', 'sf-start-error');
       document.querySelector('.products-intro-copy')?.append(note);
     });
   };
@@ -148,31 +147,15 @@ async function start() {
       controls.push({ id: item.id, ...control, price, publicPrice, availability });
     }
   }
-  // The basket is now the way to order; static WhatsApp ordering links remain only
-  // as the no-JS/disabled fallback. The page's inline script normally removes them first.
-  const contact = document.querySelector('.nav-contact[href^="https://wa.me/"]')?.getAttribute('href');
-  for (const link of document.querySelectorAll('.product a.btn[href^="https://wa.me/"]')) {
-    const quick = link.closest('.product-quick-action');
-    link.remove();
-    if (quick && !quick.children.length) quick.remove();
-  }
-  const ctaLink = document.querySelector('.cta > a.btn[href^="https://wa.me/"]');
-  if (ctaLink) {
-    const intro = ctaLink.parentElement.querySelector('p');
-    if (intro) intro.textContent = 'Add bakes to your basket and order by 5 PM for most next-morning deliveries.';
-    const actions = element('div', undefined, 'hero-actions');
+  const actions = document.querySelector('[data-order-cta] .hero-actions');
+  if (actions) {
     const open = element('button', 'Open basket', 'btn'); open.type = 'button';
     open.addEventListener('click', () => ui.opener.click());
-    ctaLink.replaceWith(actions);
-    ctaLink.textContent = 'Questions? Chat on WhatsApp';
-    ctaLink.classList.add('btn-secondary');
-    if (contact) ctaLink.setAttribute('href', contact);
-    actions.append(open);
+    actions.prepend(open);
     if (checkoutOn) {
       const subscribe = element('a', 'Subscribe weekly', 'btn btn-secondary'); subscribe.href = 'subscribe.html';
-      actions.append(subscribe);
+      open.after(subscribe);
     }
-    actions.append(ctaLink);
   }
 
   function invalidate(message = '') {
@@ -182,6 +165,9 @@ async function start() {
   const dayFormat = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' });
   const formatPrice = value => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' }).format(value);
   function dayLabel(value) { return dayFormat.format(new Date(`${value}T00:00:00Z`)).replace(',', ''); }
+
+  const isSoldOut = id => snapshotUsable && prices.get(id)?.soldOut === true;
+  const SOLD_OUT_NOTE = 'Sold out for now, so it wasn\u2019t added to your basket. Please contact the bakery to ask about more.';
 
   function unavailableReason(id) {
     if (prices.get(id)?.soldOut === true) return 'Sold out for now. Message the bakery to ask about more.';
@@ -245,6 +231,7 @@ async function start() {
         else control.price.replaceChildren(...control.publicPrice.map(node => node.cloneNode(true)));
       }
       control.availability.textContent = !snapshotUsable ? 'Availability needs rechecking. Basket kept.' : unavailableReason(control.id);
+      control.availability.classList.toggle('sf-sold-out', isSoldOut(control.id));
     }
     const count = lines.reduce((sum, line) => sum + line.quantity, 0); // Quantity only, never money.
     ui.opener.textContent = `Basket · ${count}`;
@@ -313,14 +300,16 @@ async function start() {
   function change(id, delta) {
     if (!canEditBasket(id)) return;
     for (const control of controls) control.root.parentElement.querySelector('.sf-edit-note')?.remove();
+    const soldOut = delta > 0 && isSoldOut(id);
     const problem = delta > 0 ? (!allowedIds.has(id) ? 'Basket unchanged. This saved bake is unavailable; reduce it to remove or contact the bakery.' :
-      additionProblem(snapshotUsable ? shopping : null, { lines, date }, id)) : '';
+      soldOut ? SOLD_OUT_NOTE : additionProblem(snapshotUsable ? shopping : null, { lines, date }, id)) : '';
     if (problem) {
       ui.status.textContent = problem;
       for (const root of [controls.find(control => control.id === id)?.root.parentElement, drawerRows.get(id)?.root].filter(Boolean)) {
         let note = root.querySelector('.sf-edit-note');
         if (!note) { note = element('p', '', 'sf-note sf-edit-note'); note.setAttribute('role', 'status'); root.append(note); }
         note.textContent = problem;
+        note.classList.toggle('sf-sold-out', soldOut);
         const chat = bakeryChatLink(problem);
         if (chat) {
           const link = element('a', 'Message the bakery on WhatsApp', 'sf-chat-link');

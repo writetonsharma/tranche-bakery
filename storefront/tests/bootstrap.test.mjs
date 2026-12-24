@@ -1166,6 +1166,29 @@ test('real date-first eligibility labels ineligible cards but retains their pric
   } finally { f.cleanup(); }
 });
 
+test('sold-out bake shows a highlighted sold-out note, not the generic basket-unchanged text', async () => {
+  const soldOut = value => ({ ...value,
+    dates: value.dates.map(day => ({ ...day, itemIds: day.itemIds.filter(id => id !== 2) })),
+    items: value.items.map(item => item.id === 2 ? { ...item, soldOut: true } : item) });
+  const f = await fixture({ shoppingHook: soldOut });
+  try {
+    await chooseDate(f, date);
+    const second = f.node('.sf-card-action[data-sf-item="2"]');
+    const availability = second.querySelector('.sf-availability');
+    assert.match(availability.textContent, /^Sold out for now/);
+    assert.ok(availability.classList.contains('sf-sold-out'));
+    assert.ok(!f.node('.sf-card-action[data-sf-item="1"] .sf-availability').classList.contains('sf-sold-out'));
+    second.querySelector('button:last-child').click();
+    assert.equal(second.querySelector('.sf-quantity span').textContent, '0');
+    const note = second.querySelector('.sf-edit-note');
+    assert.match(note.textContent, /^Sold out for now, so it wasn\u2019t added to your basket\./);
+    assert.doesNotMatch(note.textContent, /Basket unchanged|selected date/);
+    assert.ok(note.classList.contains('sf-sold-out'));
+    assert.ok(note.querySelector('.sf-chat-link'));
+    assert.deepEqual(f.errors, []);
+  } finally { f.cleanup(); }
+});
+
 test('real bread-first dates fit the entire basket; incompatible additions and invalid date changes never discard intent', async () => {
   const dates = sevenDays({ 0: { itemIds: [1] }, 1: { itemIds: [2] } });
   const f = await fixture({ shoppingDates: dates });

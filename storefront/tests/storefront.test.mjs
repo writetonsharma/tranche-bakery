@@ -24,13 +24,26 @@ test('every current public heading exactly matches the pinned mapping', async ()
     .flatMap(match => (match[1] ? match[1].split('|') : [match[2]]).map(name => name.replaceAll('&amp;', '&').trim()));
   assert.deepEqual(headings.toSorted(), [...PRODUCT_NAMES].toSorted());
   assert.equal(catalogBindings(catalog, headings).size, PRODUCT_NAMES.length);
-  assert.match(html, /type="module" src="storefront\/storefront.mjs"/);
+  assert.match(html, /type="module" src="storefront\/storefront\.mjs(?:\?v=[\w-]+)?"/);
   // Every offer card needs its hook, or the live values silently fail to replace the static ones.
   const offersSection = html.slice(html.indexOf('<section id="offers">'));
   for (const key of ['percent', 'freeDelivery', 'gift']) {
     assert.ok(offersSection.includes(`data-offer-card="${key}"`), `${key} card is not hideable`);
     assert.ok(offersSection.includes(`data-offer="${key}"`), `${key} value is not replaceable`);
   }
+});
+
+test('public markup gives delivery terms and never sends standard orders to the WhatsApp bot', async () => {
+  const [home, menu, account] = await Promise.all(['index.html', 'breads.html', 'account.html']
+    .map(file => readFile(new URL(`../../${file}`, import.meta.url), 'utf8')));
+  const hero = home.match(/<section class="hero home-hero">[\s\S]*?<\/section>/);
+  assert.match(hero?.[0] ?? '', /Gurugram.*5 pm.*next-morning delivery/);
+  assert.ok(home.indexOf('class="promo-banner"') > hero.index);
+  assert.doesNotMatch(menu + account, /918800206057|order on WhatsApp|off everything/i);
+  assert.match(menu, /Standard local delivery: &#8377;65<span data-offer-card="freeDelivery">/);
+  assert.match(menu, /off eligible bakes/);
+  assert.match(menu, /Christmas Specials and <\/span>fixed-price gift hampers/);
+  assert.match(menu, /data-order-cta>[\s\S]*?Questions\? Chat on WhatsApp/);
 });
 
 test('mapping uses catalogue IDs, not array position, prices, fuzzy aliases or public extra products', () => {
